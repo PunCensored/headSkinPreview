@@ -1,0 +1,66 @@
+plugins {
+    id 'net.fabricmc.fabric-loom' version "${loom_version}"
+}
+
+// Versions and the few version-specific sources live under versions/.
+def target = providers.gradleProperty('mc').get()
+def targetFile = file("versions/${target}.properties")
+if (!targetFile.exists()) {
+    throw new GradleException("Unknown Minecraft target '${target}'. Use -Pmc=26.3 or -Pmc=26.4")
+}
+def targetSettings = new Properties()
+targetFile.withInputStream { targetSettings.load(it) }
+
+version = "${mod_version}+mc${target}"
+group = maven_group
+
+base {
+    archivesName = 'head-skin-preview'
+}
+
+sourceSets {
+    main {
+        java.srcDir "versions/${target}/java"
+    }
+    // Plain-Java checks of the skin-data and layout logic; no game needed to run them.
+    logicTest {
+        compileClasspath += sourceSets.main.output + sourceSets.main.compileClasspath
+        runtimeClasspath += sourceSets.main.output + sourceSets.main.compileClasspath
+    }
+}
+
+dependencies {
+    minecraft "com.mojang:minecraft:${targetSettings.getProperty('minecraft_version')}"
+    implementation "net.fabricmc:fabric-loader:${loader_version}"
+    implementation "net.fabricmc.fabric-api:fabric-api:${targetSettings.getProperty('fabric_api_version')}"
+}
+
+processResources {
+    def expansions = [
+            version        : project.version.toString(),
+            minecraft_range: targetSettings.getProperty('minecraft_range')
+    ]
+    inputs.properties expansions
+    filesMatching('fabric.mod.json') {
+        expand expansions
+    }
+}
+
+java {
+    sourceCompatibility = JavaVersion.VERSION_25
+    targetCompatibility = JavaVersion.VERSION_25
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.release = 25
+    options.encoding = 'UTF-8'
+}
+
+def logicTest = tasks.register('logicTest', JavaExec) {
+    classpath = sourceSets.logicTest.runtimeClasspath
+    mainClass = 'dev.headskinpreview.LogicTest'
+}
+
+tasks.named('check') {
+    dependsOn logicTest
+}

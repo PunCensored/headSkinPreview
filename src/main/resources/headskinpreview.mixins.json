@@ -1,0 +1,12 @@
+{
+  "required": true,
+  "package": "dev.headskinpreview.client.mixin",
+  "compatibilityLevel": "JAVA_25",
+  "client": [
+    "ContainerScreenAccessor",
+    "HoveredSlotAccessor"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

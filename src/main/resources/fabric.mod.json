@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "id": "headskinpreview",
+  "version": "${version}",
+  "name": "Head Skin Preview",
+  "description": "Hover a player head in an inventory to see its full skin in 3D.",
+  "environment": "client",
+  "entrypoints": {
+    "client": [
+      "dev.headskinpreview.client.HeadSkinPreviewClient"
+    ]
+  },
+  "mixins": [
+    {
+      "config": "headskinpreview.mixins.json",
+      "environment": "client"
+    }
+  ],
+  "depends": {
+    "fabricloader": ">=0.20.1",
+    "minecraft": "${minecraft_range}",
+    "java": ">=25",
+    "fabric-api": "*"
+  }
+}
