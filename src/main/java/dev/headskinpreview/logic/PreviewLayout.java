@@ -35,8 +35,8 @@ public final class PreviewLayout {
         int leftEnd = s.leftBoundary() - GAP;
         int leftSpace = leftEnd - MARGIN;
 
-        // Right if it fits, else left if it fits, else whichever side is larger.
-        boolean onRight = rightSpace >= fullWidth || (leftSpace < fullWidth && rightSpace >= leftSpace);
+        // Left if it fits, else right if it fits, else whichever side is larger.
+        boolean onRight = leftSpace < fullWidth && (rightSpace >= fullWidth || rightSpace > leftSpace);
         int width = Math.min(fullWidth, onRight ? rightSpace : leftSpace);
         if (width < MIN_WIDTH) {
             return Optional.empty();

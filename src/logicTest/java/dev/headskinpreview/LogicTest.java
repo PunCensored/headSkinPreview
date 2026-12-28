@@ -61,6 +61,9 @@ public final class LogicTest {
                                 && b.y() + b.height() <= screenHeight, "off screen: " + s + " " + b);
                         require(b.x() + b.width() <= left || b.x() >= left + size[0],
                                 "covers the inventory: " + s + " " + b);
+                        if (left - 8 >= PreviewLayout.PREFERRED_WIDTH) {
+                            require(b.x() + b.width() <= left, "should be on the left: " + s + " " + b);
+                        }
                     }
                 }
             }
@@ -70,20 +73,24 @@ public final class LogicTest {
     private static void sidesAndObstacles() {
         // 1920x1080 at GUI scale 3, survival inventory.
         Box normal = place(new Surroundings(640, 360, 232, 97, 176, 166, 0, 232, 0));
-        expect(normal, new Box(412, 112, 72, 136), "right of the inventory, vertically centred");
+        expect(normal, new Box(156, 112, 72, 136), "left of the inventory, vertically centred");
 
-        Box tooltip = place(new Surroundings(640, 360, 232, 97, 176, 166, 0, 232, 477));
-        expect(tooltip.x(), 481, "moves past the tooltip");
+        Box busyRight = place(new Surroundings(640, 360, 232, 97, 176, 166, 122, 232, 477));
+        expect(busyRight.x(), 156, "effect list and tooltip on the right do not matter on the left");
 
-        Box noRoomPastTooltip = place(new Surroundings(427, 240, 125, 37, 176, 166, 0, 125, 370));
+        // With the left side taken, it falls back to the right.
+        Box tooltip = place(new Surroundings(640, 360, 232, 97, 176, 166, 0, 40, 477));
+        expect(tooltip.x(), 481, "on the right, moves past the tooltip");
+
+        Box noRoomPastTooltip = place(new Surroundings(427, 240, 125, 37, 176, 166, 0, 20, 370));
         expect(noRoomPastTooltip.x(), 305, "stays put when it cannot clear the tooltip");
 
-        Box leftSide = place(new Surroundings(640, 360, 309, 97, 176, 166, 124, 130, 0));
-        require(leftSide.x() + leftSide.width() <= 130, "goes left of the recipe book: " + leftSide);
+        Box recipeBook = place(new Surroundings(640, 360, 309, 97, 176, 166, 124, 130, 0));
+        require(recipeBook.x() + recipeBook.width() <= 130, "goes left of the recipe book: " + recipeBook);
 
         Box smallest = place(new Surroundings(320, 240, 72, 37, 176, 166, 0, 72, 0));
         expect(smallest.width(), 64, "shrinks on the smallest screen");
-        require(smallest.x() >= 248, "still prefers the right: " + smallest);
+        require(smallest.x() + smallest.width() <= 72, "prefers the left on a tie: " + smallest);
 
         expect(PreviewLayout.place(new Surroundings(320, 240, 22, 37, 276, 166, 0, 22, 0)),
                 Optional.empty(), "nothing when there is no room at all");

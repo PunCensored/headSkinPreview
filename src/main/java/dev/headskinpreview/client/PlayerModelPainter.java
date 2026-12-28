@@ -3,13 +3,15 @@ package dev.headskinpreview.client;
 import dev.headskinpreview.logic.PreviewLayout;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.model.Model;
 import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.model.geom.ModelLayers;
-import net.minecraft.client.model.player.PlayerModel;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 
 /**
  * Draws a standing player model with the game's own GUI skin renderer. The
- * outer layers (hat, jacket, sleeves, trouser legs) are part of the model.
+ * outer layers (hat, jacket, sleeves, trouser legs) are parts of the baked
+ * player layer, so they are drawn with the rest of it.
  */
 final class PlayerModelPainter {
     // Same framing as the game's skin widget: a slight three-quarter view.
@@ -19,20 +21,20 @@ final class PlayerModelPainter {
     private static final float FIT = 0.97f;
     private static final float PIVOT_Y = -1.0625f;
 
-    private PlayerModel wide;
-    private PlayerModel slim;
+    private Model.Simple wide;
+    private Model.Simple slim;
 
     void paint(Minecraft client, GuiGraphicsExtractor graphics, HeadSkinResolver.HeadSkin skin,
                PreviewLayout.Box box) {
-        PlayerModel model;
+        Model.Simple model;
         if (skin.slim()) {
             if (slim == null) {
-                slim = bake(client, ModelLayers.PLAYER_SLIM, true);
+                slim = bake(client, ModelLayers.PLAYER_SLIM);
             }
             model = slim;
         } else {
             if (wide == null) {
-                wide = bake(client, ModelLayers.PLAYER, false);
+                wide = bake(client, ModelLayers.PLAYER);
             }
             model = wide;
         }
@@ -47,7 +49,7 @@ final class PlayerModelPainter {
         slim = null;
     }
 
-    private static PlayerModel bake(Minecraft client, ModelLayerLocation layer, boolean slimArms) {
-        return new PlayerModel(client.getEntityModels().bakeLayer(layer), slimArms);
+    private static Model.Simple bake(Minecraft client, ModelLayerLocation layer) {
+        return new Model.Simple(client.getEntityModels().bakeLayer(layer), RenderTypes::entityTranslucent);
     }
 }
